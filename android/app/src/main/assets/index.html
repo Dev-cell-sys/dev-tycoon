@@ -1,0 +1,51 @@
+<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dev Tycoon</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffd700">
+<style>
+body{background:linear-gradient(#000,#1a1a00);color:#fff;font-family:sans-serif;text-align:center;padding:15px}
+.card{background:#222;border:2px solid #ffd700;border-radius:20px;padding:15px;margin:12px auto;max-width:400px}
+button{width:95%;padding:14px;margin:6px;border:none;border-radius:15px;background:#ffd700;font-weight:bold;font-size:16px}
+#tap{font-size:80px;background:none;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+</style></head><body>
+<h1>👑 DEV TYCOON</h1><p>Virtual money game</p><div class="card"><h3 id="level"></h3><div style="background:#444;border-radius:10px"><div id="bar" style="background:#ffd700;height:18px;border-radius:10px;width:0%"></div></div><p id="nextLevel"></p><button onclick="prestige()">⭐ PRESTIGE RESET x2 Money</button></div>
+<div class="card"><h2 id="money"></h2><p id="rate"></p><p id="tapInfo"></p>
+<button id="tap" onclick="tap()">💰</button>
+<button onclick="upgradeTap()" id="upBtn"></button></div>
+<div class="card"><h3>🎁 BONUS</h3>
+<button onclick="daily()">Claim Daily Bonus ₦5,000</button>
+<button onclick="spin()">🎡 Lucky Spin</button><p id="msg"></p></div>
+<div class="card"><h3>🏪 BUSINESSES</h3><div id="shop"></div></div>
+<div class="card"><h3>🏎️ ASSETS</h3><div id="assets"></div></div>
+<script>
+let mult=+localStorage.tMult||1;let m=+localStorage.tM||0,tapVal=+localStorage.tTap||10;
+let biz=JSON.parse(localStorage.tB||'[0,0,0,0]');
+let own=JSON.parse(localStorage.tA||'[0,0,0,0]');
+let items=[["🏪 POS Shop",100,1],["💈 Barbing Salon",500,5],["🛒 Mini Mart",2500,25],["🏨 Hotel",15000,150]];
+let assets=[["🚗 Toyota Corolla",50000],["🏠 Duplex House",500000],["🏎️ Lamborghini",5000000],["✈️ Private Jet",50000000]];
+let rate=()=>biz.reduce((s,c,i)=>s+c*items[i][2],0);
+function save(){localStorage.tM=m;localStorage.tMult=mult;localStorage.tTap=tapVal;localStorage.tB=JSON.stringify(biz);localStorage.tA=JSON.stringify(own)}
+function show(){
+money.innerText='₦'+Math.floor(m).toLocaleString();
+rateEl=document.getElementById('rate');rateEl.innerText='₦'+rate()+'/second';
+tapInfo.innerText='Tap = ₦'+tapVal;
+upBtn.innerText='⬆️ Upgrade Tap - ₦'+(tapVal*100).toLocaleString();
+shop.innerHTML=items.map((x,i)=>`<button onclick="buy(${i})">${x[0]} x${biz[i]}<br>₦${x[1].toLocaleString()} • +₦${x[2]}/sec</button>`).join('');
+document.getElementById('assets').innerHTML=assets.map((x,i)=>`<button onclick="buyAsset(${i})">${x[0]} ${own[i]?'✅ OWNED':'<br>₦'+x[1].toLocaleString()}</button>`).join('');
+let lv=m<10000?['🌱 Beginner',10000]:m<100000?['💼 Hustler',100000]:m<1000000?['💰 Millionaire',1000000]:m<100000000?['👑 Billionaire',100000000]:['🚀 Trillionaire',1000000000];
+level.innerText=lv[0]+' • x'+mult+' Prestige';
+bar.style.width=Math.min(100,m/lv[1]*100)+'%';
+nextLevel.innerText='Next level at ₦'+lv[1].toLocaleString();
+save()}
+function tap(){m+=tapVal*mult;beep();navigator.vibrate&&navigator.vibrate(30);show()} function beep(){try{let a=new AudioContext(),o=a.createOscillator();o.frequency.value=900;o.connect(a.destination);o.start();o.stop(a.currentTime+0.08)}catch(e){}} function prestige(){if(m<1000000)return alert('Reach ₦1,000,000 first!');if(confirm('Reset money/business for x2 forever?')){m=0;biz=[0,0,0,0];mult*=2;show()}}
+function upgradeTap(){let c=tapVal*100;if(m>=c){m-=c;tapVal*=2;show()}else alert('Money never reach!')}
+function buy(i){if(m>=items[i][1]){m-=items[i][1];biz[i]++;show()}else alert('Money never reach!')}
+function buyAsset(i){if(own[i])return alert('You don buy am already!');if(m>=assets[i][1]){m-=assets[i][1];own[i]=1;alert('🎉 You buy '+assets[i][0]);show()}else alert('Money never reach!')}
+function daily(){let d=new Date().toDateString();if(localStorage.tDaily==d)return alert('Come back tomorrow!');localStorage.tDaily=d;m+=5000;msg.innerText='🎁 +₦5,000 daily bonus!';show()}
+function spin(){let prizes=[100,500,1000,0,2500,10000];let p=prizes[Math.floor(Math.random()*prizes.length)];m+=p;msg.innerText='🎡 Spin win: ₦'+p.toLocaleString();show()}
+setInterval(()=>{m+=rate()*mult;show()},1000);show();
+
+function showRewardAd(){if(window.AppInventor){window.AppInventor.setWebViewString('showAd')}else{alert('Open inside the app to watch ad')}}
+function giveAdReward(){m+=5000;msg.innerText='Ad reward +5000!';show()}
+let adBtn=document.createElement('button');adBtn.innerText='Watch Ad +5000';adBtn.onclick=showRewardAd;document.querySelector('.card').appendChild(adBtn);
+</script></body></html>
