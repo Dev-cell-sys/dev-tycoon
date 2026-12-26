@@ -1,29 +1,43 @@
 <!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dev Tycoon</title></head>
-<body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
-<h1>👑 DEV TYCOON</h1>
-<p>Virtual money game - no real withdrawal</p>
-<h2 id="money">₦0</h2>
-<p id="rate">₦0 / second</p>
-<button onclick="tap()" style="font-size:70px;border:none;background:none">💰</button>
-<p>Tap money collect ₦10</p>
-<div id="shop"></div>
+<title>Dev Tycoon</title>
+<style>
+body{background:linear-gradient(#000,#1a1a00);color:#fff;font-family:sans-serif;text-align:center;padding:15px}
+.card{background:#222;border:2px solid #ffd700;border-radius:20px;padding:15px;margin:12px auto;max-width:400px}
+button{width:95%;padding:14px;margin:6px;border:none;border-radius:15px;background:#ffd700;font-weight:bold;font-size:16px}
+#tap{font-size:80px;background:none;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+</style></head><body>
+<h1>👑 DEV TYCOON</h1><p>Virtual money game</p>
+<div class="card"><h2 id="money"></h2><p id="rate"></p><p id="tapInfo"></p>
+<button id="tap" onclick="tap()">💰</button>
+<button onclick="upgradeTap()" id="upBtn"></button></div>
+<div class="card"><h3>🎁 BONUS</h3>
+<button onclick="daily()">Claim Daily Bonus ₦5,000</button>
+<button onclick="spin()">🎡 Lucky Spin</button><p id="msg"></p></div>
+<div class="card"><h3>🏪 BUSINESSES</h3><div id="shop"></div></div>
+<div class="card"><h3>🏎️ ASSETS</h3><div id="assets"></div></div>
 <script>
-let m=+localStorage.tycoonMoney||0;
-let biz=JSON.parse(localStorage.tycoonBiz||'[0,0,0,0]');
+let m=+localStorage.tM||0,tapVal=+localStorage.tTap||10;
+let biz=JSON.parse(localStorage.tB||'[0,0,0,0]');
+let own=JSON.parse(localStorage.tA||'[0,0,0,0]');
 let items=[["🏪 POS Shop",100,1],["💈 Barbing Salon",500,5],["🛒 Mini Mart",2500,25],["🏨 Hotel",15000,150]];
-function rate(){return biz.reduce((s,c,i)=>s+c*items[i][2],0)}
-function save(){localStorage.tycoonMoney=m;localStorage.tycoonBiz=JSON.stringify(biz)}
+let assets=[["🚗 Toyota Corolla",50000],["🏠 Duplex House",500000],["🏎️ Lamborghini",5000000],["✈️ Private Jet",50000000]];
+let rate=()=>biz.reduce((s,c,i)=>s+c*items[i][2],0);
+function save(){localStorage.tM=m;localStorage.tTap=tapVal;localStorage.tB=JSON.stringify(biz);localStorage.tA=JSON.stringify(own)}
 function show(){
-document.getElementById('money').innerText='₦'+Math.floor(m).toLocaleString();
-document.getElementById('rate').innerText='₦'+rate()+'/second';
-document.getElementById('shop').innerHTML=items.map((x,i)=>
-`<p><button onclick="buy(${i})" style="width:90%;max-width:350px;padding:15px;border-radius:15px;border:none;background:#ffd700;font-weight:bold">${x[0]} x${biz[i]}<br>Buy ₦${x[1]} • +₦${x[2]}/sec</button></p>`).join('');
-save();
-}
-function tap(){m+=10;show()}
+money.innerText='₦'+Math.floor(m).toLocaleString();
+rateEl=document.getElementById('rate');rateEl.innerText='₦'+rate()+'/second';
+tapInfo.innerText='Tap = ₦'+tapVal;
+upBtn.innerText='⬆️ Upgrade Tap - ₦'+(tapVal*100).toLocaleString();
+shop.innerHTML=items.map((x,i)=>`<button onclick="buy(${i})">${x[0]} x${biz[i]}<br>₦${x[1].toLocaleString()} • +₦${x[2]}/sec</button>`).join('');
+document.getElementById('assets').innerHTML=assets.map((x,i)=>`<button onclick="buyAsset(${i})">${x[0]} ${own[i]?'✅ OWNED':'<br>₦'+x[1].toLocaleString()}</button>`).join('');
+save()}
+function tap(){m+=tapVal;show()}
+function upgradeTap(){let c=tapVal*100;if(m>=c){m-=c;tapVal*=2;show()}else alert('Money never reach!')}
 function buy(i){if(m>=items[i][1]){m-=items[i][1];biz[i]++;show()}else alert('Money never reach!')}
-setInterval(()=>{m+=rate();show()},1000);
-show();
+function buyAsset(i){if(own[i])return alert('You don buy am already!');if(m>=assets[i][1]){m-=assets[i][1];own[i]=1;alert('🎉 You buy '+assets[i][0]);show()}else alert('Money never reach!')}
+function daily(){let d=new Date().toDateString();if(localStorage.tDaily==d)return alert('Come back tomorrow!');localStorage.tDaily=d;m+=5000;msg.innerText='🎁 +₦5,000 daily bonus!';show()}
+function spin(){let prizes=[100,500,1000,0,2500,10000];let p=prizes[Math.floor(Math.random()*prizes.length)];m+=p;msg.innerText='🎡 Spin win: ₦'+p.toLocaleString();show()}
+setInterval(()=>{m+=rate();show()},1000);show();
 </script></body></html>
