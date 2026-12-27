@@ -45,7 +45,7 @@ function daily(){let d=new Date().toDateString();if(localStorage.tDaily==d)retur
 function spin(){let prizes=[100,500,1000,0,2500,10000];let p=prizes[Math.floor(Math.random()*prizes.length)];m+=p;msg.innerText='🎡 Spin win: ₦'+p.toLocaleString();show()}
 setInterval(()=>{m+=rate()*mult;show()},1000);show();
 
-function showRewardAd(){if(window.AppInventor){window.AppInventor.setWebViewString('showAd')}else{alert('Open inside the app to watch ad')}}
+function showRewardAd(){if(window.AppInventor){window.AppInventor.setWebViewString('showAd')}else{let s=5;adBtn.disabled=true;msg.innerText='Ad playing... '+s;let t=setInterval(()=>{s--;if(s>0){msg.innerText='Ad playing... '+s}else{clearInterval(t);adBtn.disabled=false;giveAdReward()}},1000)}}
 function giveAdReward(){m+=5000;msg.innerText='Ad reward +5000!';show()}
 let adBtn=document.createElement('button');adBtn.innerText='Watch Ad +5000';adBtn.onclick=showRewardAd;document.querySelector('.card').appendChild(adBtn);
 </script></body></html>
