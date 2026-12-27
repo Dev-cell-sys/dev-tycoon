@@ -5,8 +5,8 @@ public class MainActivity extends Activity {
  WebView web; RewardedAd rewarded;
  public class Bridge { @JavascriptInterface public void setWebViewString(String s){ if("showAd".equals(s)) runOnUiThread(()->showAd()); } }
  void loadAd(){ RewardedAd.load(this,"ca-app-pub-3940256099942544/5224354917",new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
-  public void onAdLoaded(RewardedAd ad){ rewarded=ad; }
-  public void onAdFailedToLoad(LoadAdError e){ rewarded=null; } }); }
+  public void onAdLoaded(RewardedAd ad){ rewarded=ad; Toast.makeText(MainActivity.this,"Ad loaded ready",Toast.LENGTH_SHORT).show(); }
+  public void onAdFailedToLoad(LoadAdError e){ rewarded=null; Toast.makeText(MainActivity.this,"Ad failed: "+e.getCode()+" "+e.getMessage(),Toast.LENGTH_LONG).show(); } }); }
  void showAd(){ if(rewarded==null){ Toast.makeText(this,"Ad loading, try again",Toast.LENGTH_SHORT).show(); loadAd(); return; }
   rewarded.setFullScreenContentCallback(new FullScreenContentCallback(){ public void onAdDismissedFullScreenContent(){ loadAd(); } });
   rewarded.show(this,item->web.evaluateJavascript("giveAdReward()",null)); rewarded=null; }
