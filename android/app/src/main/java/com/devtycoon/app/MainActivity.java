@@ -10,8 +10,8 @@ public class MainActivity extends Activity {
  void showAd(){ if(rewarded==null){ Toast.makeText(this,"Ad loading, try again",Toast.LENGTH_SHORT).show(); loadAd(); return; }
   rewarded.setFullScreenContentCallback(new FullScreenContentCallback(){ public void onAdDismissedFullScreenContent(){ loadAd(); } });
   rewarded.show(this,item->web.evaluateJavascript("giveAdReward()",null)); rewarded=null; }
- protected void onCreate(Bundle b){ super.onCreate(b); MobileAds.initialize(this,s->{});
+ protected void onCreate(Bundle b){ super.onCreate(b); MobileAds.initialize(this,s->loadAd());
   web=new WebView(this); web.getSettings().setJavaScriptEnabled(true); web.getSettings().setDomStorageEnabled(true);
   web.addJavascriptInterface(new Bridge(),"AppInventor"); setContentView(web);
-  web.loadUrl("file:///android_asset/index.html"); loadAd(); }
+  web.loadUrl("file:///android_asset/index.html"); }
 }
